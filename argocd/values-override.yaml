@@ -1,0 +1,22 @@
+server:
+  ingress:
+    enabled: true
+    hosts:
+      - argocd.local.lab
+    annotations:
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/rewrite-target: /
+    tls:
+      - hosts:
+          - argocd.local.lab
+        secretName: argocd-tls
+  service:
+    type: ClusterIP
+  extraArgs: []
+
+configs:
+  cm:
+    url: "https://argocd.local.lab:9443"
+
+dex:
+  enabled: false

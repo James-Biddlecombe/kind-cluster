@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: prefect
+  namespace: argocd
+spec:
+  project: default
+
+  sources:
+    - repoURL: https://prefecthq.github.io/prefect-helm
+      chart: prefect
+      targetRevision: 2024.5.0
+      helm:
+        valueFiles:
+          - $values/prefect/values.yaml
+
+    - repoURL: https://github.com/James-Biddlecombe/kind-cluster.git
+      targetRevision: main
+      ref: values
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: prefect
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

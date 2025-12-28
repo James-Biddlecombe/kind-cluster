@@ -1,0 +1,57 @@
+# -------------------------------
+# Prefect Server / Orchestration
+# -------------------------------
+server:
+  enabled: true
+  service:
+    type: ClusterIP
+    port: 4200
+
+  ingress:
+    enabled: true
+    annotations:
+      nginx.ingress.kubernetes.io/rewrite-target: /
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    hosts:
+      - host: prefect.local.lab
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: prefect-tls
+        hosts:
+          - prefect.local.lab
+
+# -------------------------------
+# Prefect UI
+# -------------------------------
+ui:
+  enabled: true
+  service:
+    type: ClusterIP
+    port: 8080
+
+# -------------------------------
+# Prefect Agents
+# -------------------------------
+agent:
+  enabled: true
+  image:
+    repository: prefecthq/prefect
+    tag: 2.12.14  # Match your Prefect version
+  env:
+    - name: PREFECT_API_URL
+      value: http://prefect-server.prefect.svc.cluster.local:4200
+
+# -------------------------------
+# Database (Postgres) for Prefect Server
+# -------------------------------
+postgres:
+  enabled: true
+  postgresqlDatabase: prefect
+  postgresqlUsername: prefect
+  postgresqlPassword: prefect
+  service:
+    port: 5432
+  persistence:
+    enabled: false
